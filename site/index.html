@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Registry Lens · CIN and LLPIN checker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#122940;font:16px/1.55 system-ui}
+main,header div{width:min(1120px,92%);margin:auto}header{background:#102941;color:white;padding:18px 0;font-size:20px}header span{float:right;color:#9ee7d6;font-size:14px;padding-top:5px}
+h1{font-size:clamp(29px,5vw,46px);letter-spacing:-.045em;margin:32px 0 0}p{margin:4px 0 22px;color:#506478}
+section,form{background:white;border:1px solid #dbe4ec;border-radius:16px;padding:clamp(15px,3vw,28px);margin-bottom:22px}
+form{display:grid;grid-template-columns:2fr 1fr;gap:28px}label,h2{font-weight:700;font-size:18px;margin:0}
+textarea{width:100%;display:block;background:#fafcfe;border:1px solid #687e93;border-radius:9px;font:16px/1.65 monospace;padding:13px;margin:12px 0;resize:vertical}
+button{font:600 15px system-ui;padding:12px 16px;border:0;border-radius:8px;color:#075c56;background:#e7f5f2;cursor:pointer}button:first-child{background:#00685e;color:white}button:last-child{background:white;color:#485e74}button:hover{filter:brightness(.93)}
+aside{background:#eef4fa;padding:19px;border-radius:12px;font-size:14px}code{display:block;color:#00685e;font-weight:bold;margin:15px 0 3px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:13px 6px;border-top:1px solid #dee6ed;vertical-align:top}th{color:#53677b}td:first-child{font-family:monospace;max-width:245px;overflow-wrap:anywhere}
+strong{color:#006354;background:#e0f6ef;border-radius:20px;padding:3px 9px}.bad{color:#a32a21;background:#fff0ea}
+#status{margin:10px 0;color:#415971}small{color:#516478}
+@media(max-width:950px){form{grid-template-columns:minmax(0,1fr);gap:16px}table,tbody,tr{display:block}thead{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}tr{padding:14px 0;border-top:1px solid #ccd9e4}td{display:flex;justify-content:space-between;gap:10px;text-align:right;padding:5px 0;border:none}td:first-child{max-width:none}td:before{content:attr(data-label);font:14px system-ui;color:#53677b;flex:none}button{margin-bottom:5px}}
+button:disabled{background:#edf0f3;color:#536477;cursor:not-allowed;filter:none}
+[hidden]{display:none!important}
+.intro,#tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.intro{margin-top:26px;color:#00685e;font-size:11px;letter-spacing:1.3px}
+a{color:#005b86}
+#mca{letter-spacing:0;font-size:14px;font-weight:600}
+h1{margin-top:6px}
+form,section{box-shadow:0 4px 14px #16365106}
+code i{font-style:normal;padding:3px 4px;background:#fff;border-radius:4px;display:inline-block;margin:2px 0}
+code i:nth-child(2){background:#c5efe7}
+#tools{margin-top:12px}
+#filters{display:flex;gap:8px}
+#filters button,#export{display:flex;align-items:center;gap:12px;background:white;color:#213950;border:1px solid #bdccd9}
+#filters b{font-size:21px;line-height:1}
+#filters button[aria-pressed=true]{border-color:#05665e;background:#edf9f6;box-shadow:inset 0 0 0 1px #05665e}
+#filters button:nth-child(2) b{color:#00685e}
+#filters button:last-child b{color:#a32a21}
+#export{background:#112e49;color:white;border-color:#112e49}
+#export:disabled{opacity:.65}
+#csvhint{flex-basis:100%;font-size:12px}
+.tag{display:block;width:fit-content;font:600 11px/1.5 system-ui;background:#edf3fa;color:#305474;padding:1px 6px;border-radius:5px;margin-top:5px}
+.warn{background:#fff0d0;color:#744600}
+th{background:#f4f7fa;font-size:13px}
+tbody tr:hover{background:#f9fbfd}
+:focus-visible{outline:3px solid #2066b1;outline-offset:3px}
+@media(max-width:950px){td:has(.tag){display:block;text-align:right}td:has(.tag):before{float:left;margin-right:8px}.tag{margin-left:auto}td{overflow-wrap:anywhere}aside{padding:13px}}
+@media(max-width:540px){#filters{width:100%;gap:5px}#filters button{flex:1;flex-direction:column-reverse;padding:8px 3px;gap:4px;font-size:13px}#export{width:100%;justify-content:center}#filters b{font-size:19px}header span{font-size:12px}button{padding:11px 10px}form,section{padding:13px}.intro{margin-top:16px}code{font-size:12px}textarea{font-size:16px;padding:9px}form div div{display:grid;grid-template-columns:1fr 1fr;gap:4px}form button:first-child{grid-column:span 2}}
+</style>
+<header><div><b>◈ Registry Lens</b><span>● Runs locally</span></div></header>
+<main>
+<div class="intro"><b>INDIA &nbsp; / &nbsp; COMPANY IDENTIFIERS</b><a id="mca" rel="noreferrer" href="https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/findCinFinalSingleCom.html">Official MCA lookup</a></div><h1>CIN &amp; LLPIN checker</h1>
+<p>Paste a column to check formats and decode company details. Registration is unverified.</p>
+<form>
+<div><label for="ids">Identifiers</label><br><small id="hint">One per line · Up to 500 entries or 100,000 characters</small>
+<textarea rows="5" id="ids" aria-describedby="hint" spellcheck="false" placeholder="L17110MH1973PLC019786&#10;AAA-1234"></textarea>
+<div><button>Check identifiers</button> <button type="button" id="sample" aria-describedby="sample-help">Try sample</button> <button type="reset">Clear</button></div><small id="sample-help" hidden>To try the sample, clear the input first.</small></div>
+<aside><h2>Format guide</h2>
+<code><i>L</i> <i>17110</i> <i>MH</i> <i>1973</i> <i>PLC</i> <i>019786</i></code>
+Company · Listing, industry (NIC), state, year, type and registration number.
+<code>AAA-1234</code>
+Limited liability partnership · Three letters, a hyphen and four digits. State and year cannot be inferred.</aside>
+</form>
+<section><h2>Results</h2>
+<div id="tools" hidden>
+<div id="filters" role="group" aria-label="Filter results">
+<button data-filter="All">All <b></b></button>
+<button data-filter="Valid">Valid <b></b></button>
+<button data-filter="Invalid">Invalid <b></b></button>
+</div><button id="export" aria-describedby="csvhint">Export CSV</button>
+<small id="csvhint">Exports visible rows. Import NIC as text to keep leading zeros.</small>
+</div>
+<div id="status" role="status">Your results will appear here.</div>
+<table hidden aria-label="Identifier results"><thead><tr><th>Line / identifier</th><th>Format</th><th>Entity</th><th>Listing</th><th>State / UT</th><th>Year</th><th>Company type</th></tr></thead><tbody></tbody></table>
+<small>Valid refers to format only. Verified mapping means a state code has supporting government evidence.</small></section>
+<section><details><summary>Sources and limitations</summary>
+<p>Unverified state names are estimates. Unknown codes have no mapping. Historical company types follow the <a href="https://des.delhi.gov.in/sites/default/files/DES/generic_multiple_files/asi_instruction_manual_1.pdf#page=24">ASI manual</a>. FLC is ambiguous because the <a href="https://fiuindia.gov.in/pdfs/quicklinks/User_Manual_Reports_FINGate_Portal.pdf#page=70">FIU manual</a> gives a different meaning.</p>
+<a href="https://www.mca.gov.in/Ministry/pdf/List%20of%20LLPs-2009.pdf">MCA LLP examples</a> · <a href="https://egazette.gov.in/WriteReadData/2025/264804.pdf#page=30">Gazette OPC example</a></details></section>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>

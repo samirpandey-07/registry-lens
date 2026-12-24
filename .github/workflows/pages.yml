@@ -1,0 +1,52 @@
+name: Verify and publish Registry Lens
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-lens-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: node --test check.test.mjs
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser.py
+      - name: Check public file list
+        run: |
+          test -d site && test ! -L site || exit 1
+          test "$(find site -mindepth 1 -printf '%P\n' | LC_ALL=C sort)" = "$(printf '%s\n' app.mjs check.mjs csv.mjs index.html)"
+          test -z "$(find site -mindepth 1 ! -type f -print)"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish tested artifact
+        id: publish
+        uses: actions/deploy-pages@v4
